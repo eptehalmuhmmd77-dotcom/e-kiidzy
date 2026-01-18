@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-kidzy | Kids Feedback System 2026</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        /* تحميل خطوط عريضة واحترافية */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap');
+
+        :root {
+            --ekidzy-blue: #0077b6;
+            --ekidzy-green: #2d6a4f;
+            --ekidzy-red: #d90429;
+            --ekidzy-yellow: #ffb703;
+            --bg-light: #f4f7f6;
+        }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            background-color: var(--bg-light); 
+            direction: ltr; 
+            color: #1a1a1a;
+        }
+
+        .container { 
+            max-width: 1100px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 40px; 
+            border-radius: 25px; 
+            box-shadow: 0 20px 60px rgba(0,0,0,0.08); 
+        }
+
+        /* الهيدر واللوجو */
+        .header-area {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 5px solid #f0f0f0;
+        }
+
+        .header-area img {
+            max-width: 220px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+
+        h1 { font-weight: 900; color: var(--ekidzy-blue); font-size: 48px; margin: 0; letter-spacing: -2px; }
+        .subtitle { font-weight: 800; color: var(--ekidzy-green); font-size: 22px; margin-top: 5px; }
+
+        /* تنسيق المستويات - تصميم عريض ومميز */
+        .level { 
+            border-radius: 20px; 
+            padding: 30px; 
+            margin-bottom: 40px; 
+            border: 3px solid #eee;
+            border-left: 20px solid;
+            transition: transform 0.3s ease;
+        }
+        
+        .level:hover { transform: scale(1.01); }
+
+        .level-1 { border-left-color: var(--ekidzy-blue); background-color: #f0faff; }
+        .level-2 { border-left-color: var(--ekidzy-green); background-color: #f2fff6; }
+        .level-3 { border-left-color: var(--ekidzy-yellow); background-color: #fffdf2; }
+        .level-4 { border-left-color: #fb8500; background-color: #fffaf5; }
+        .level-5 { border-left-color: var(--ekidzy-red); background-color: #fffafa; }
+
+        h3 { font-weight: 900; font-size: 28px; margin-top: 0; color: #222; text-transform: uppercase; }
+
+        /* المدخلات والخط العريض */
+        input[type="text"], textarea { 
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800; /* خط عريض جداً للبيانات */
+            padding: 15px; 
+            border: 3px solid #e0e0e0; 
+            border-radius: 12px; 
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 17px;
+            color: #333;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            border-color: var(--ekidzy-blue);
+            outline: none;
+            background: #fff;
+        }
+
+        input[type="date"] {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 900;
+            padding: 12px;
+            border: 3px solid var(--ekidzy-blue);
+            border-radius: 12px;
+            color: var(--ekidzy-blue);
+            background: white;
+            font-size: 16px;
+        }
+
+        /* الأزرار الاحترافية */
+        button { 
+            font-family: 'Poppins', sans-serif; 
+            font-weight: 900; 
+            padding: 14px 28px; 
+            cursor: pointer; 
+            border-radius: 12px; 
+            border: none; 
+            transition: 0.2s; 
+            text-transform: uppercase;
+            font-size: 14px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .add-btn { background-color: var(--ekidzy-green); color: white; }
+        .pdf-btn { background-color: var(--ekidzy-blue); color: white; }
+        .delete-btn { background-color: var(--ekidzy-red); color: white; }
+        button:active { transform: translateY(2px); box-shadow: none; }
+
+        .session-row { 
+            display: grid; 
+            grid-template-columns: 80px 230px 1fr; 
+            gap: 20px; 
+            align-items: center; 
+            margin-top: 20px;
+            padding: 25px;
+            background: white;
+            border-radius: 20px;
+            border: 2px solid #f0f0f0;
+        }
+
+        .session-label { font-weight: 900; font-size: 20px; color: #444; }
+
+        .loading { text-align: center; padding: 120px; font-weight: 900; font-size: 35px; color: var(--ekidzy-blue); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header-area">
+            <img src="logo.png" alt="e-kidzy Logo" onerror="this.src='https://via.placeholder.com/200x100?text=e-kidzy+Logo'">
+            <h1>e-kidzy</h1>
+            <div class="subtitle">English Academy & Book Store</div>
+            <p style="font-weight: 800; color: #999; margin-top: 10px;">PROGRESS TRACKER • YEAR 2026</p>
+        </div>
+
+        <div id="loading" class="loading">Loading e-kidzy Database...</div>
+        <div id="levels-list" style="display: none;"></div>
+    </div>
+
+    <script>
+        // إعدادات Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyA4xrUfRfaqxueJvJrS3NBIGfowaqrLSu8",
+            authDomain: "e-kidzy.firebaseapp.com",
+            projectId: "e-kidzy",
+            storageBucket: "e-kidzy.firebasestorage.app",
+            messagingSenderId: "776875497544",
+            appId: "1:776875497544:web:807e8e9ab92e167794a07d",
+            measurementId: "G-5220LV2KFP"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // دالة تنسيق التاريخ مع تثبيت 2026
+        function formatDateDisplay(dateStr) {
+            if (!dateStr) return 'Not Scheduled';
+            let date = new Date(dateStr);
+            return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/\d{4}/, "2026");
+        }
+
+        let levels = [];
+        function loadData() {
+            db.collection('levels').orderBy('index').onSnapshot(snapshot => {
+                levels = [];
+                snapshot.forEach(doc => { levels.push({ id: doc.id, ...doc.data() }); });
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('levels-list').style.display = 'block';
+                renderLevels();
+            });
+        }
+
+        function renderLevels() {
+            const list = document.getElementById('levels-list');
+            list.innerHTML = '';
+            levels.forEach((level, levelIndex) => {
+                const levelDiv = document.createElement('div');
+                levelDiv.className = `level level-${levelIndex + 1}`;
+                levelDiv.innerHTML = `
+                    <h3>${level.name}</h3>
+                    <button class="add-btn" onclick="addGroup(${levelIndex})">+ Add New Group</button>
+                    ${level.groups ? level.groups.map((group, groupIndex) => `
+                        <div style="background:rgba(255,255,255,0.8); padding:25px; border-radius:20px; margin-top:25px; border:2px solid #ddd;">
+                            <div style="margin-bottom:15px;">
+                                <strong style="font-size:22px; color:#333;">Group Name:</strong> 
+                                <input type="text" style="width:280px; display:inline;" value="${group.name}" onchange="updateGroupName(${levelIndex}, ${groupIndex}, this.value)">
+                                <button class="delete-btn" style="padding:10px 15px;" onclick="deleteGroup(${levelIndex}, ${groupIndex})">Delete</button>
+                                <button class="add-btn" style="background:var(--ekidzy-blue); padding:10px 15px;" onclick="addChild(${levelIndex}, ${groupIndex})">+ New Student</button>
+                            </div>
+                            
+                            ${group.children ? group.children.map((child, childIndex) => `
+                                <div style="background:white; padding:30px; border-radius:22px; margin-top:25px; border:3px solid #eee; box-shadow:0 8px 20px rgba(0,0,0,0.04);">
+                                    <div style="margin-bottom:25px;">
+                                        <strong style="font-size:22px; color:var(--ekidzy-blue);">Student:</strong> 
+                                        <input type="text" style="width:380px; display:inline; border-color:var(--ekidzy-blue); border-width:3px;" value="${child.name}" onchange="updateChildName(${levelIndex}, ${groupIndex}, ${childIndex}, this.value)">
+                                        <button class="pdf-btn" onclick="exportPDF(${levelIndex}, ${groupIndex}, ${childIndex})">Download PDF</button>
+                                        <button class="delete-btn" onclick="deleteChild(${levelIndex}, ${groupIndex}, ${childIndex})">Remove</button>
+                                    </div>
+                                    <div style="border-top:3px solid #f9f9f9; padding-top:25px;">
+                                        ${child.sessions.map((session, sIndex) => `
+                                            <div class="session-row">
+                                                <span class="session-label">S${sIndex + 1}</span>
+                                                <input type="date" value="${session.date || ''}" onchange="updateSession(${levelIndex}, ${groupIndex}, ${childIndex}, ${sIndex}, 'date', this.value)">
+                                                <textarea placeholder="Observation & Performance Notes..." onchange="updateSession(${levelIndex}, ${groupIndex}, ${childIndex}, ${sIndex}, 'feedback', this.value)">${session.feedback || ''}</textarea>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `).join('') : ''}
+                        </div>
+                    `).join('') : ''}
+                `;
+                list.appendChild(levelDiv);
+            });
+        }
+
+        // عمليات الحفظ والتحديث
+        function saveLevel(i) { db.collection('levels').doc(levels[i].id).set(levels[i]); }
+        function updateGroupName(l, g, v) { levels[l].groups[g].name = v; saveLevel(l); }
+        function deleteGroup(l, g) { if(confirm('Permanently delete this group?')) { levels[l].groups.splice(g, 1); saveLevel(l); } }
+        function updateChildName(l, g, c, v) { levels[l].groups[g].children[c].name = v; saveLevel(l); }
+        function deleteChild(l, g, c) { if(confirm('Remove student and all their data?')) { levels[l].groups[g].children.splice(c, 1); saveLevel(l); } }
+        
+        function updateSession(l, g, c, s, f, v) { 
+            if (f === 'date' && v) v = `2026-${v.split('-')[1]}-${v.split('-')[2]}`;
+            levels[l].groups[g].children[c].sessions[s][f] = v; 
+            saveLevel(l); 
+        }
+
+        function addGroup(l) { 
+            let n = prompt('Enter Group Name:'); 
+            if(n) { if(!levels[l].groups) levels[l].groups = []; levels[l].groups.push({name:n, children:[]}); saveLevel(l); } 
+        }
+
+        function addChild(l, g) { 
+            let n = prompt('Enter Student Full Name:'); 
+            if(n) { 
+                if(!levels[l].groups[g].children) levels[l].groups[g].children = [];
+                let ss = Array.from({length:8}, () => ({date:'', feedback:''}));
+                levels[l].groups[g].children.push({name:n, sessions:ss}); saveLevel(l); 
+            } 
+        }
+
+        // تصدير PDF احترافي جداً
+        function exportPDF(l, g, c) {
+            const level = levels[l], group = level.groups[g], child = group.children[c];
+            const element = document.createElement('div');
+            element.innerHTML = `
+                <div style="padding: 60px; font-family: 'Poppins', sans-serif; direction: ltr; color: #333;">
+                    <div style="text-align:center; border-bottom:8px solid #0077b6; padding-bottom:30px;">
+                        <h1 style="color:#0077b6; margin:0; font-size:40px; font-weight:900;">e-kidzy Academy</h1>
+                        <p style="font-weight:800; font-size:22px; color:#2d6a4f; margin:10px 0;">Student Progress Report • 2026</p>
+                    </div>
+                    <div style="margin:40px 0; background:#f4f7f6; padding:35px; border-radius:20px; border:2px solid #ddd;">
+                        <p style="font-size:20px; margin:5px 0;"><strong>Student Name:</strong> <span style="font-weight:800;">${child.name}</span></p>
+                        <p style="font-size:20px; margin:5px 0;"><strong>Academic Level:</strong> ${level.name} | <strong>Group:</strong> ${group.name}</p>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse; margin-top:30px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
+                        <thead>
+                            <tr style="background: #0077b6; color: white;">
+                                <th style="padding: 20px; border: 1px solid #ddd; font-size:18px; font-weight:900;">Session</th>
+                                <th style="padding: 20px; border: 1px solid #ddd; font-size:18px; font-weight:900;">Date</th>
+                                <th style="padding: 20px; border: 1px solid #ddd; font-size:18px; font-weight:900;">Performance Feedback</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${child.sessions.map((s, i) => `
+                                <tr>
+                                    <td style="padding: 20px; border: 1px solid #ddd; text-align:center; font-weight:900; background:#fdfdfd; font-size:18px;">${i+1}</td>
+                                    <td style="padding: 20px; border: 1px solid #ddd; text-align:center; font-weight:800; color:#555;">${formatDateDisplay(s.date)}</td>
+                                    <td style="padding: 20px; border: 1px solid #ddd; font-weight:700; color:#1a1a1a; line-height:1.6; font-size:16px;">${s.feedback || '---'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <div style="margin-top:60px; text-align:center; color:#777; font-size:14px; border-top:2px solid #eee; padding-top:20px;">
+                        Official Progress Review • e-kidzy English Academy & Book Store © 2026
+                    </div>
+                </div>
+            `;
+            const opt = {
+                margin: 0,
+                filename: `${child.name}_Report_2026.pdf`,
+                image: { type: 'jpeg', quality: 1 },
+                html2canvas: { scale: 3, useCORS: true },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+
+        // البدء وتحميل البيانات
+        db.collection('levels').get().then(snap => { loadData(); });
+    </script>
+</body>
+</html>
